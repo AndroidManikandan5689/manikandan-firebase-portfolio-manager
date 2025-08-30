@@ -1,0 +1,76 @@
+<div class="container mt-4">
+    <h2 class="mb-4">🏆 Professional Awards</h2>
+
+    <form [formGroup]="awardForm" (ngSubmit)="submitAward()" class="award-form">
+        <div class="mb-3">
+            <label class="form-label">Award Title</label>
+            <input type="text" class="form-control" formControlName="title" 
+                placeholder="e.g., Best Mobile App Developer 2023" required />
+            <small class="text-muted">Enter the exact title of the award</small>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Company Name</label>
+            <input type="text" class="form-control" formControlName="companyName" 
+                placeholder="e.g., Google, Meta, Microsoft" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Award Date</label>
+            <input type="date" class="form-control" formControlName="awardDate" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="3" 
+                placeholder="Describe the award and its significance" required></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Award Image URL</label>
+            <input type="url" class="form-control" formControlName="imageUrl" 
+                placeholder="https://example.com/award-image.jpg" required />
+            <small class="text-muted">Enter the direct URL to your award image/certificate</small>
+        </div>
+
+        <div *ngIf="awardForm.get('imageUrl')?.value" class="mb-3">
+            <label class="form-label">Image Preview:</label>
+            <img [src]="awardForm.get('imageUrl')?.value" alt="Award Preview" 
+                class="img-thumbnail" style="max-width: 200px" />
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="!awardForm.valid">
+            {{ editMode ? 'Update Award' : 'Add Award' }}
+        </button>
+    </form>
+
+    <hr class="my-4">
+
+    <div class="awards-list">
+        <h3 class="mb-3">🏆 My Awards</h3>
+        <div class="row">
+            <div *ngFor="let award of awards" class="col-md-6 mb-3">
+                <div class="card">
+                    <img [src]="award.imageUrl" class="card-img-top" alt="Award" 
+                        style="max-height: 200px; object-fit: contain;">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ award.title }}</h5>
+                        <p class="card-text text-muted">{{ award.companyName }}</p>
+                        <p class="card-text">{{ award.description }}</p>
+                        <p class="card-text">
+                            <small class="text-muted">Awarded: {{ award.awardDate | date }}</small>
+                        </p>
+                        <div class="btn-group">
+                            <button class="btn btn-sm btn-warning me-1" (click)="editAward(award)">
+                                Edit
+                            </button>
+                            <button class="btn btn-sm btn-danger" (click)="deleteAward(award.id!)">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

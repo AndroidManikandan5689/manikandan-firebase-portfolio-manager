@@ -1,0 +1,137 @@
+<div class="container mt-4">
+    <h2 class="mb-4">🏆 Professional Certifications</h2>
+
+    <form [formGroup]="certificateForm" (ngSubmit)="submitCertificate()" class="certificate-form">
+
+        <div class="mb-3">
+            <label class="form-label">Certificate Title</label>
+            <input type="text" class="form-control" formControlName="title" 
+                placeholder="e.g., Google Associate Android Developer" required />
+            <small class="text-muted">Enter the exact name of the certification</small>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Issuing Organization</label>
+            <input type="text" class="form-control" formControlName="organization" 
+                placeholder="e.g., Google, Meta, Microsoft, Udemy" required />
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Date of Completion</label>
+                <input type="date" class="form-control" formControlName="completionDate" required />
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Valid Until (Optional)</label>
+                <input type="date" class="form-control" formControlName="validUntil" />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Credential ID / Certificate Number</label>
+            <input type="text" class="form-control" formControlName="credentialId" 
+                placeholder="e.g., AND-2023-12345" />
+            <small class="text-muted">Add if available for authenticity verification</small>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Verification Link</label>
+            <input type="url" class="form-control" formControlName="verificationUrl" 
+                placeholder="https://..." />
+            <small class="text-muted">Direct URL to validate the certificate</small>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Relevance Note</label>
+            <textarea class="form-control" formControlName="relevanceNote" rows="2" 
+                placeholder="e.g., Specialized in secure mobile banking app development using Firebase and MVVM architecture" required></textarea>
+            <small class="text-muted">Briefly explain how this certification strengthens your expertise (1-2 lines)</small>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Certificate Image</label>
+            
+            <div class="mb-2">
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" 
+                        [value]="'upload'" 
+                        [(ngModel)]="imageInputType" 
+                        [ngModelOptions]="{standalone: true}"
+                        id="uploadOption">
+                    <label class="form-check-label" for="uploadOption">Upload Image</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" 
+                        [value]="'url'" 
+                        [(ngModel)]="imageInputType" 
+                        [ngModelOptions]="{standalone: true}"
+                        id="urlOption">
+                    <label class="form-check-label" for="urlOption">Provide Image URL</label>
+                </div>
+            </div>
+
+            <!-- Image Upload Option -->
+            <div *ngIf="imageInputType === 'upload'">
+                <input type="file" class="form-control" (change)="uploadImage($event)" accept="image/*" />
+                
+                <div *ngIf="isUploading" class="mt-2">
+                    <div class="spinner-border spinner-border-sm text-primary" role="status">
+                        <span class="visually-hidden">Uploading...</span>
+                    </div>
+                    <span class="ms-2">Uploading certificate...</span>
+                </div>
+            </div>
+
+            <!-- Image URL Option -->
+            <div *ngIf="imageInputType === 'url'" class="mt-2">
+                <input type="url" class="form-control" formControlName="imageUrl" 
+                    placeholder="https://example.com/certificate-image.jpg" />
+                <small class="text-muted">Enter the direct URL to your certificate image</small>
+            </div>
+            
+            <!-- Image Preview -->
+            <div *ngIf="imageUrl" class="mt-3">
+                <label class="form-label">Preview:</label>
+                <img [src]="imageUrl" alt="Certificate Preview" class="img-thumbnail" style="max-width: 200px" />
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="!certificateForm.valid">
+            {{ editMode ? 'Update Certificate' : 'Add Certificate' }}</button>
+          </form>
+
+
+    <hr class="my-4">
+
+    <div class="certificates-list">
+        <h3 class="mb-3">🎓 My Certifications</h3>
+        <div class="row">
+            <div *ngFor="let cert of certificates" class="col-md-6 mb-3">
+                <div class="card">
+                    <img [src]="cert.imageUrl" class="card-img-top" alt="Certificate" style="max-height: 200px; object-fit: contain;">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ cert.title }}</h5>
+                        <p class="card-text text-muted">{{ cert.organization }}</p>
+                        <div class="mb-2">
+                            <small class="text-muted">Completed: {{ cert.completionDate | date }}</small>
+                            <br>
+                            <small class="text-muted" *ngIf="cert.validUntil">Valid until: {{ cert.validUntil | date }}</small>
+                        </div>
+                        <p class="card-text">{{ cert.relevanceNote }}</p>
+                        <div class="mb-2" *ngIf="cert.credentialId">
+                            <small class="text-muted">Credential ID: {{ cert.credentialId }}</small>
+                        </div>
+                        <div class="mb-2">
+                            <a *ngIf="cert.verificationUrl" [href]="cert.verificationUrl" target="_blank" 
+                               class="btn btn-sm btn-outline-primary">Verify Certificate</a>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-sm btn-warning me-1" (click)="editCertificate(cert)">Edit</button>
+                            <button class="btn btn-sm btn-danger" (click)="deleteCertificate(cert.id!)">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
